@@ -43,3 +43,6 @@ The two long experiments use 30-epoch schedules. Ten-epoch results are provision
 
 This validation example was selected to illustrate a high-confidence detection, not as evidence of general accuracy. The run produced one simulated metal delivery and one rejection. To show confidence rejection on another real photograph, replace 839.jpg with 43.jpg. Both predictions were below the threshold there.
 Shortcut from the project root: python main.py world. On Windows the launcher automatically uses the existing project venv, including when the default Python is 3.14.
+
+## Live auto-collect
+Restart the desktop with python main.py after updates. Open Live camera, select baseline_10, and click Live auto-collect. This mode requests autofocus when supported and adjusts luminance on usable low-light frames. Fully dark, washed-out or severely blurred frames are withheld. Keep an item in view against a plain background. Two consecutive detections must have the same category, nearby centres and confidence above the configured gate. The camera then stops and the desktop simulates routing one item. No photo fallback or camera frame recording is used. The desktop setting defaults to 75%, a demonstration rule, not a calibrated threshold.

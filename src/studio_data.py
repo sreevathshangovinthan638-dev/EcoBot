@@ -55,8 +55,13 @@ def history(name):
 
 def infer(frame,model,name,tracker=None):
     from .image_quality import quality
-    state=quality(frame)
-    if state!='ok':return frame,[],state
+    if tracker is not None:
+        from .live_quality import prepare
+        frame,usable,state=prepare(frame)
+        if not usable:return frame,[],state
+    else:
+        state=quality(frame)
+        if state!='ok':return frame,[],state
     method=model.predict if tracker is None else model.track
     extra={} if tracker is None else dict(persist=True,tracker='bytetrack.yaml',conf=.25)
     pred=method(frame,**extra,imgsz=320 if name in ('verify3','smoke') else 416,device='cpu',
@@ -78,3 +83,4 @@ def grid(boxes):
         if i in (5,12): i-=1
         result.append(((i,j),k,c))
     return result
+

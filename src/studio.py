@@ -152,6 +152,7 @@ class Studio(tk.Tk):
         if live:
             button(bar,'Start camera',lambda:self.detect(None),True).pack(side='left')
             button(bar,'Stop camera',self.halt).pack(side='left',padx=8)
+            button(bar,'Live auto-collect',self.auto_start,True).pack(side='left')
             self.note.configure(text='Local preview only. Track scores and positions are logged once per ID in SQLite. No camera frames are saved.')
         else:
             button(bar,'Choose photo',self.pick,True).pack(side='left')
@@ -186,15 +187,21 @@ class Studio(tk.Tk):
     def pick(self):
         f=filedialog.askopenfilename(filetypes=[('Images','*.png *.jpg *.jpeg *.bmp *.webp'),('All files','*.*')])
         if f:self.detect(f)
+    def auto_start(self):
+        from .live_quality import Stable
+        self.stable=Stable()
+        self.detect(None,auto=True)
     def halt(self):
+        self.auto=False
         self.stop.set();self.generation+=1
         self.note.configure(text='Preview stopped. Last completed frame retained.')
-    def detect(self,path):
+    def detect(self,path,auto=False):
         if self.worker and self.worker.is_alive():
             self.note.configure(text='Finishing previous frame. Please retry in a moment.');return
         name=self.model.get()
         if not name:
             self.note.configure(text='No local best.pt checkpoint available.');return
+        self.auto=auto
         self.generation+=1
         token=self.generation
         self.stop=stop=threading.Event()
@@ -226,6 +233,8 @@ class Studio(tk.Tk):
                             record(f'{session}-{key}',k,c,x,y,'observed',0,None,None,'','camera')
                     cap=cv2.VideoCapture(index)
                     if not cap.isOpened():raise RuntimeError('Camera unavailable. Check permissions or camera index.')
+                    from .live_quality import setup
+                    setup(cap)
                 while not stop.is_set():
                     if path is None:
                         ok,frame=cap.read()
@@ -261,6 +270,19 @@ class Studio(tk.Tk):
         for x,y,k,c in boxes:
             self.boxlist.insert('end',f'{k.title()}  {c:.1%}  '+('Route' if c>self.cfg['threshold']/100 else 'Reject'))
         self.route_button.configure(state='normal' if boxes else 'disabled')
+        if source=='camera' and getattr(self,'auto',False) and not self.stop.is_set():
+            match=self.stable.update(boxes,self.cfg['threshold']/100)
+            self.note.configure(text='Live auto-collect: waiting for two consecutive confident detections of the same material and position.')
+            if match:
+                self.halt()
+                self.pred=(im,[match],q,source,name)
+                self.hint.configure(text=f'Accepted {match[2]} at {match[3]:.1%}. Starting virtual pickup.')
+                current=self.generation
+                def begin():
+                    if self.page=='camera' and self.generation==current:
+                        self.transfer()
+                        self.toggle()
+                self.after(1600,begin)
     def transfer(self):
         if self.pred and self.pred[1]:
             self.world=None;self.kind=None;self.show('ai')
@@ -275,7 +297,7 @@ class Studio(tk.Tk):
             return
         if self.kind!=kind or self.world is None:
             self.kind=kind
-            self.source=self.pred[4] if kind=='ai' else 'scripted'
+            self.source=(self.pred[4]+(' live' if self.pred[3]=='camera' else '')) if kind=='ai' else 'scripted'
             items=data.grid(self.pred[1]) if kind=='ai' else None
             self.world=World(self.planner.get(),items,'logs/ai_world.db' if kind=='ai' else 'logs/world.db')
             self.world.planners={self.planner.get()}
@@ -465,3 +487,4 @@ class Studio(tk.Tk):
             self.note.configure(text='Preferences saved. Start a new simulation to use them.')
         button(c,'Save preferences',apply,True).pack(anchor='w',pady=12)
         line(c,'The confidence threshold is a demonstration setting. Lower values can increase incorrect sorting.',10,MUTED,wraplength=650,justify='left')
+
