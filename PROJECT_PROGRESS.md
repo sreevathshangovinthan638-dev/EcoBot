@@ -50,3 +50,11 @@ Approved 30 epochs per model on CPU. Full baseline started at 03:09:56 local tim
 - Windows Pygame display opened through main.py. Exercised pause, planner switch, recharge, empty bins, restart and clean exit. Screenshots in results/screenshots. Commands in LAUNCH.md.
 - 15 regression tests passed. SQLite integrity_check returned ok. Session counts match recorded events. Both scripted planners sorted five, rejected one and completed in 117 ticks. Notebook 08 executed.
 - Baseline epoch 8 in progress. Per revised instructions, retain both 10-epoch snapshots and compare on validation before resuming toward 30. No independent test results yet.
+
+- 2026-12-25 03:49 | Full preprocessing verified. {'train': 1049, 'val': 225, 'test': 225}
+
+- 2026-12-25 03:49 | baseline ten epochs complete. Preserved checkpoints in models\baseline_10
+
+- 2026-12-25 03:49 | Starting improved to epoch 10 with the same 30-epoch schedule.
+Baseline_10 replay covered 225 validation photographs. Seven images had a prediction above 0.75. Pygame processed image 839 with one virtual delivery and one rejection. Image 43 produced two rejections.
+03:58. Fixed system Python 3.14 missing pygame by selecting the existing Python 3.11 venv in main.py. Verified both desktop window response and headless outcomes with plain python.

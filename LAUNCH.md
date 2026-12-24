@@ -20,3 +20,9 @@ Open notebooks/08_desktop_demo.ipynb in VS Code with the existing Python 3.11 ke
     .\venv\Scripts\python.exe status.py
 
 The two long experiments use 30-epoch schedules. Ten-epoch results are provisional and use validation images. The independent test is reserved for comparison after both 30-epoch runs. Do not launch duplicate trainers.
+
+## Ten-epoch baseline demonstration
+    .\venv\Scripts\python.exe main.py ai-world --model baseline_10 --image dataset/images/val/839.jpg
+
+This validation example was selected to illustrate a high-confidence detection, not as evidence of general accuracy. The run produced one simulated metal delivery and one rejection. To show confidence rejection on another real photograph, replace 839.jpg with 43.jpg. Both predictions were below the threshold there.
+Shortcut from the project root: python main.py world. On Windows the launcher automatically uses the existing project venv, including when the default Python is 3.14.

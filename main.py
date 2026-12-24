@@ -1,5 +1,21 @@
+import os
+from pathlib import Path
+import subprocess
+import sys
+
+def use_project_environment():
+    root=Path(__file__).resolve().parent
+    os.chdir(root)
+    venv=root/'venv'
+    interpreter=venv/'Scripts'/'python.exe'
+    if interpreter.is_file() and Path(sys.prefix).resolve()!=venv.resolve():
+        print('EcoBot is using the project Python environment.',flush=True)
+        raise SystemExit(subprocess.call([str(interpreter),str(root/'main.py'),*sys.argv[1:]]))
+    for folder in ['results','logs','models']:
+        (root/folder).mkdir(exist_ok=True)
 import argparse
 if __name__=='__main__':
+    use_project_environment()
     parser=argparse.ArgumentParser()
     parser.add_argument('mode',choices=['simulate','report','camera','demo','replay','world','ai-world'],default='simulate',nargs='?')
     parser.add_argument('--show',action='store_true')
@@ -31,6 +47,7 @@ if __name__=='__main__':
     if args.mode=='camera':
         from src.detect_waste import camera
         camera(name='smoke' if args.model=='stock' else args.model)
+
 
 
 
