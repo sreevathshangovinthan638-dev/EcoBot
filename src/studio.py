@@ -66,6 +66,8 @@ class Studio(tk.Tk):
         self.stop=threading.Event()
         self.jobs=queue.Queue()
         self.worker=None
+        self.demo45=False
+        self.auto=False
         self.generation=0
         self.pred=None
         self.world=None
@@ -115,8 +117,11 @@ class Studio(tk.Tk):
         self.stop.set()
         self.serial+=1
         self.generation+=1
+        if self.world and self.kind=='ai':self.world.threshold=self.cfg['threshold']/100
         if self.playing and self.world:save(self.world,self.source)
         self.playing=False
+        self.demo45=False
+        self.auto=False
         self.page=key
         for widget in self.body.winfo_children():widget.destroy()
         for title,k in self.pages:
@@ -152,7 +157,8 @@ class Studio(tk.Tk):
         if live:
             button(bar,'Start camera',lambda:self.detect(None),True).pack(side='left')
             button(bar,'Stop camera',self.halt).pack(side='left',padx=8)
-            button(bar,'Live auto-collect',self.auto_start,True).pack(side='left')
+            button(bar,'Auto-collect',self.auto_start,True).pack(side='left')
+            button(bar,'45% demo',lambda:self.auto_start(True)).pack(side='left',padx=6)
             self.note.configure(text='Local preview only. Track scores and positions are logged once per ID in SQLite. No camera frames are saved.')
         else:
             button(bar,'Choose photo',self.pick,True).pack(side='left')
@@ -165,7 +171,7 @@ class Studio(tk.Tk):
         self.hint=line(details,'Waiting for input',10,MUTED,wraplength=197,justify='left')
         self.boxlist=tk.Listbox(details,font=(FONT,10),fg=INK,bg=WHITE,relief='flat',highlightthickness=0)
         self.boxlist.pack(fill='both',expand=True,pady=8)
-        line(details,'Accept above '+str(self.cfg['threshold'])+'%   /   virtual only',9,ACC)
+        self.gate_label=line(details,'Accept above '+str(self.cfg['threshold'])+'%   /   virtual only',9,ACC)
         self.preview=tk.Canvas(self.body,bg='#172c34',highlightthickness=0,width=360,height=200)
         self.preview.pack(fill='both',expand=True)
         self.preview.bind('<Configure>',lambda e:self.paint())
@@ -187,23 +193,37 @@ class Studio(tk.Tk):
     def pick(self):
         f=filedialog.askopenfilename(filetypes=[('Images','*.png *.jpg *.jpeg *.bmp *.webp'),('All files','*.*')])
         if f:self.detect(f)
-    def auto_start(self):
+    def auto_start(self,demo=False):
         from .live_quality import Stable
         self.stable=Stable()
-        self.detect(None,auto=True)
-    def halt(self):
+        self.detect(None,auto=True,demo=demo)
+    def normal_gate(self):
+        self.demo45=False
         self.auto=False
+        self.gate_label.configure(text=f"Accept above {self.cfg['threshold']}%   /   virtual only")
+    def halt(self):
+        self.normal_gate()
         self.stop.set();self.generation+=1
         self.note.configure(text='Preview stopped. Last completed frame retained.')
-    def detect(self,path,auto=False):
+    def detect(self,path,auto=False,demo=False):
         if self.worker and self.worker.is_alive():
             self.note.configure(text='Finishing previous frame. Please retry in a moment.');return
         name=self.model.get()
         if not name:
             self.note.configure(text='No local best.pt checkpoint available.');return
+        self.normal_gate()
+        self.demo45=demo
         self.auto=auto
         self.generation+=1
         token=self.generation
+        if demo:
+            self.gate_label.configure(text="45% demo • one pickup")
+            self.note.configure(text="Demo only. Show one object. Stops after one stable prediction or 90 seconds.")
+            def timeout():
+                if self.generation==token and self.demo45:
+                    self.halt()
+                    self.note.configure(text="Demo timed out. Regular threshold restored.")
+            self.after(90000,timeout)
         self.stop=stop=threading.Event()
         index=self.cfg['camera']
         self.pred=None;self.raw=None;self.paint()
@@ -258,6 +278,7 @@ class Studio(tk.Tk):
             token,result,error=self.jobs.get()
             if token!=self.generation:continue
             if error:
+                self.normal_gate()
                 self.hint.configure(text=error[:170]);self.note.configure(text='Detection stopped.')
                 self.pred=None;self.route_button.configure(state='disabled')
             else:self.present(*result)
@@ -267,11 +288,13 @@ class Studio(tk.Tk):
         self.raw=im;self.paint()
         self.hint.configure(text=f'{name} • {source}\nFrame quality: {q}\n{len(boxes)} candidates')
         self.boxlist.delete(0,'end')
+        gate=.45 if self.demo45 else self.cfg['threshold']/100
         for x,y,k,c in boxes:
-            self.boxlist.insert('end',f'{k.title()}  {c:.1%}  '+('Route' if c>self.cfg['threshold']/100 else 'Reject'))
+            self.boxlist.insert('end',f'{k.title()}  {c:.1%}  '+('Route' if c>gate else 'Reject'))
         self.route_button.configure(state='normal' if boxes else 'disabled')
         if source=='camera' and getattr(self,'auto',False) and not self.stop.is_set():
-            match=self.stable.update(boxes,self.cfg['threshold']/100)
+            match=self.stable.update(boxes,gate)
+            self.route_button.configure(state='disabled')
             self.note.configure(text='Live auto-collect: waiting for two consecutive confident detections of the same material and position.')
             if match:
                 self.halt()
@@ -281,6 +304,11 @@ class Studio(tk.Tk):
                 def begin():
                     if self.page=='camera' and self.generation==current:
                         self.transfer()
+                        self.world.threshold=gate
+                        if gate==.45:
+                            self.source=name+' live demo 45%'
+                            save(self.world,self.source)
+                            self.note.configure(text='One live pickup at 45% • virtual only. Regular threshold restored for subsequent runs.')
                         self.toggle()
                 self.after(1600,begin)
     def transfer(self):
@@ -349,6 +377,7 @@ class Studio(tk.Tk):
         floor.draw()
         if floor.fraction==1 and (not w.items or w.energy<=15):
             self.playing=False
+            w.threshold=self.cfg['threshold']/100
             self.play.configure(text='Run again' if not w.items else 'Resume')
             self.state_label.configure(text='Complete' if not w.items else 'Recharge required')
             return
@@ -487,4 +516,6 @@ class Studio(tk.Tk):
             self.note.configure(text='Preferences saved. Start a new simulation to use them.')
         button(c,'Save preferences',apply,True).pack(anchor='w',pady=12)
         line(c,'The confidence threshold is a demonstration setting. Lower values can increase incorrect sorting.',10,MUTED,wraplength=650,justify='left')
+
+
 

@@ -46,3 +46,4 @@ Shortcut from the project root: python main.py world. On Windows the launcher au
 
 ## Live auto-collect
 Restart the desktop with python main.py after updates. Open Live camera, select baseline_10, and click Live auto-collect. This mode requests autofocus when supported and adjusts luminance on usable low-light frames. Fully dark, washed-out or severely blurred frames are withheld. Keep an item in view against a plain background. Two consecutive detections must have the same category, nearby centres and confidence above the configured gate. The camera then stops and the desktop simulates routing one item. No photo fallback or camera frame recording is used. The desktop setting defaults to 75%, a demonstration rule, not a calibrated threshold.
+Live camera > 45% demo starts a one-time virtual pickup after two consistent readings above 45%. The camera stops after acceptance or 90 seconds. Normal collection uses the saved threshold. No automatic camera launch.

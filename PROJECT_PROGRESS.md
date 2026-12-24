@@ -74,3 +74,4 @@ The desktop, Windows launcher, SQLite integration and eight active notebooks are
 - 15 regression tests passed in 17.781 seconds. Camera controls were exercised using a simulated camera with a real photo and disconnect event. Physical webcam not tested. Development and test runs contribute to the local demonstration database.
 - Training remains suspended per instruction. No retraining or changes to stored checkpoints. The 10-epoch and 30-epoch paired comparisons are still pending.
 Live camera update: physical webcam opened at 640 x 480. Luminance correction produced usable frames and real plastic predictions up to 54.9%. SQLite recorded camera observations. No confirmed live collection at 75% in this attempt. Four focused quality and stability tests passed. Training remains paused.
+One-time 45% demo added. Verified reset to 75% with a simulated input test. Physical trial awaits manual start. No successful live pickup claimed.
