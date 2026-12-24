@@ -58,3 +58,18 @@ Approved 30 epochs per model on CPU. Full baseline started at 03:09:56 local tim
 - 2026-12-25 03:49 | Starting improved to epoch 10 with the same 30-epoch schedule.
 Baseline_10 replay covered 225 validation photographs. Seven images had a prediction above 0.75. Pygame processed image 839 with one virtual delivery and one rejection. Image 43 produced two rejections.
 03:58. Fixed system Python 3.14 missing pygame by selecting the existing Python 3.11 venv in main.py. Verified both desktop window response and headless outcomes with plain python.
+Thermal pause requested due to laptop overheating. CPU training suspended during improved epoch 2. Baseline 10 and improved 1 completed. Do not resume without user confirmation after cooling.
+
+## Current verified state at 04:08
+The desktop, Windows launcher, SQLite integration and eight active notebooks are available. The 10-epoch baseline is preserved in models/baseline_10/weights. The augmented run completed one epoch. Training remains suspended during epoch 2 following an overheating report. No model winner has been selected. The 10-vs-10 and 30-vs-30 comparisons and independent test are outstanding.
+- Epoch-one validation mAP50-95 was 0.04912 baseline and 0.05471 augmented. Baseline epoch ten alone reached 0.10078. Do not compare these as equal-budget final scores.
+- Thirty paired simulated scenarios completed. Each planner reached five virtual bins and rejected one target per scenario. Mean expansions were 2020.80 for A* and 7937.27 for Dijkstra. Completion ticks matched in 29 pairs.
+- Four academic Word documents saved locally in reports/academic. Their results are limited to completed experiments. Original TACO images and weights remain local.
+- Do not start a second worker while the suspended worker exists. After a shutdown the augmented last.pt contains the first completed epoch. Check the thermal condition before restoring any workload.
+
+## Unified desktop update, 04:18
+- Complete: main.py opens the Tkinter desktop. Eleven navigation pages cover the dashboard, image selection, live camera controls, model selection, two simulation modes, planner comparison, bin and battery controls, SQLite event inspection, CSV export, analytics, validation history and settings. The original Pygame commands are preserved.
+- The robot interpolates movement between grid cells, displays a gripper and payload and follows a visible route past a moving obstacle to labelled compartments. The displayed fill and charge remain simulated.
+- Verified on the baseline_10 checkpoint with real validation photo 839. Two retained detections drove one virtual delivery and one rejection, verified against SQLite. The controls audit covered model selection, charge and bin reset, settings persistence, CSV filtering and a 950 by 585 layout.
+- 15 regression tests passed in 17.781 seconds. Camera controls were exercised using a simulated camera with a real photo and disconnect event. Physical webcam not tested. Development and test runs contribute to the local demonstration database.
+- Training remains suspended per instruction. No retraining or changes to stored checkpoints. The 10-epoch and 30-epoch paired comparisons are still pending.

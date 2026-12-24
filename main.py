@@ -17,7 +17,7 @@ import argparse
 if __name__=='__main__':
     use_project_environment()
     parser=argparse.ArgumentParser()
-    parser.add_argument('mode',choices=['simulate','report','camera','demo','replay','world','ai-world'],default='simulate',nargs='?')
+    parser.add_argument('mode',choices=['desktop','simulate','report','camera','demo','replay','world','ai-world'],default='desktop',nargs='?')
     parser.add_argument('--show',action='store_true')
     parser.add_argument('--obstacle',action='store_true')
     parser.add_argument('--image',default='dataset/TACO/batch_1/000048.jpg')
@@ -25,6 +25,9 @@ if __name__=='__main__':
     parser.add_argument('--headless',action='store_true')
     parser.add_argument('--planner',choices=['A*','Dijkstra'],default='A*')
     args=parser.parse_args()
+    if args.mode=='desktop':
+        from src.studio import Studio
+        Studio().mainloop()
     if args.mode=='replay':
         from src.replay import replay
         replay('smoke' if args.model=='stock' else args.model,args.show)
@@ -47,10 +50,3 @@ if __name__=='__main__':
     if args.mode=='camera':
         from src.detect_waste import camera
         camera(name='smoke' if args.model=='stock' else args.model)
-
-
-
-
-
-
-

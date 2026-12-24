@@ -1,14 +1,14 @@
 # EcoBot
 AI-Powered Waste Detection, Intelligent Segregation and Autonomous Robot Simulation with Real-Time Data Analytics
 
-This local Python project combines YOLOv8n with a Pygame sorting simulator. No electronics or server required. Open this directory in VS Code, select the existing Python 3.11 venv, then run in PowerShell.
+Run python main.py for the unified Tkinter desktop, with image and camera detection, model selection, animated virtual sorting, route comparison, SQLite history, CSV export, analytics and preferences. See LAUNCH.md. The standalone Pygame simulator remains available. No electronics or server required. Open this directory in VS Code, select the existing Python 3.11 venv, then run in PowerShell.
 
     .\venv\Scripts\python main.py world
     .\venv\Scripts\python main.py ai-world --image dataset/images/val/43.jpg --model verify3
     .\venv\Scripts\python main.py replay --model verify3 --show
     .\venv\Scripts\python status.py
 
-World uses scripted objects. AI-world uses real predictions as virtual targets. The latest three-epoch verify3 checkpoint achieved 11.29% validation mAP50 on 225 images. See reports/VERIFICATION.md. The smoke model is an earlier subset experiment. Model confidence does not guarantee correct identification. All movement, storage and sensor values are simulated.
+World uses scripted objects. AI-world uses real predictions as virtual targets. The earlier three-epoch verify3 checkpoint achieved 11.29% validation mAP50 on 225 images. See reports/VERIFICATION.md. The smoke model is an earlier subset experiment. Model confidence does not guarantee correct identification. All movement, storage and sensor values are simulated.
 
 See USER_GUIDE.md for controls, PROJECT_PROGRESS.md for training status and reports/RESEARCH_REPORT.md for the experiment. Use notebooks 01 through 06 by the names in the guide. No datasets, weights or private logs are published.
 

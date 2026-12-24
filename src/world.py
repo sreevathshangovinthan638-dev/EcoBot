@@ -5,6 +5,7 @@ from .waste_classifier import NAMES
 
 class World:
     def __init__(self,algo='A*',items=None,db='logs/world.db'):
+        self.threshold=.75
         self.algo=algo
         self.pos=(1,6)
         self.bins={k:(17,2+i*2) for i,k in enumerate(NAMES)}
@@ -41,7 +42,7 @@ class World:
             return
         self.tick+=1
         target,k,c=self.items[0]
-        if not .75<c<=1: return self.finish('Low confidence')
+        if not self.threshold<c<=1: return self.finish('Low confidence')
         if self.fill[k]>=90: return self.finish('Full bin')
         y=1+abs((self.tick//2)%20-10)
         if (8,y)!=self.pos and (8,y) not in self.walls: self.moving=(8,y)

@@ -1,4 +1,21 @@
-# EcoBot desktop demonstration
+# EcoBot desktop application
+Open PowerShell and run these commands.
+
+    Set-Location 'D:\new ecobot\EcoBot'
+    python main.py
+
+The launcher uses the local Python 3.11 venv. No training, camera or network starts automatically.
+
+## Quick presentation
+1. Choose baseline_10 in the header. Open Image detection and select Example 839 or choose your own image. The example is a real TACO validation image available only on the original laptop.
+2. Select Simulate these detections, then Start. The two example scores are about 91.5% and 39.9%. The default 75% rule accepts the first and rejects the second. This demonstrates routing and does not verify the predicted material.
+3. Open Bins & battery to check virtual charge and fill. Return to the robot to resume. Navigation pauses when you switch pages. Switching between scripted and AI runs replaces the active simulation.
+4. In Robot simulation, run the scripted scenario. Click a free cell to add or remove a wall. The orange cone moves. The robot replans its path. Route comparison performs two isolated runs on the standard map.
+5. Use Collection history to inspect SQLite events. Double-click a row for details. Filter AI simulation or Scripted before exporting CSV. Analytics counts virtual outcomes, including application verification runs.
+6. Models & results reads local validation CSV files. The final independent test remains pending. Settings changes the planner, threshold, camera index and animation speed. Saving settings starts a fresh simulation on the next visit.
+7. Live camera starts only on request. The app keeps track IDs, scores and positions locally, without recording camera frames. Stop the preview before switching detectors. Camera hardware availability was not tested.
+
+## Original Pygame mode
 Open PowerShell and run the following two commands.
 
     Set-Location 'D:\new ecobot\EcoBot'
