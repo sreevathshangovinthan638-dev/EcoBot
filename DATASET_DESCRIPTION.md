@@ -1,0 +1,7 @@
+# TACO
+[Official repository](https://github.com/pedropro/TACO) and [COCO annotations](https://raw.githubusercontent.com/pedropro/TACO/master/data/annotations.json). The downloaded manifest lists 1,500 images, 4,784 instances and 60 labels. Individual metadata lists ODBL (c) OpenLitterMap & Contributors on 466 images, generic CC on 319 and missing licenses on 715. The licenses array is empty. Confirm image rights and attribution before redistribution. Raw images are excluded from Git.
+
+The proposed mapping in src/waste_classifier.py yields 2,019 plastic, 1,779 other, 534 metal, 246 paper and 206 cardboard boxes before deduplication. These are visual proxies. Cartons and cups can contain multiple materials. Other includes glass and batteries and must be treated as unknown for real picking. Seven boxes extend slightly past the top or left edge. Derived boxes are clipped with a logged ID. Original data stays intact.
+
+Exact pixel hashes exclude repeats. Near duplicates and correlated backgrounds can still cross splits. Candidate partitions minimize material distribution deviations at fixed 70/15/15 image ratios. Rare cardboard and paper warrant per-class recall checks. Training augmentation is applied by YOLO only to training images. Long side capped at 640 pixels, then letterboxed by YOLO at 416. Small litter may lose detail.
+Verified 1500 readable images, one repeated image (1305 duplicates 1173). Retained 4782 boxes on 1499 unique images. Split 1049 / 225 / 225. Development IDs 0 through 99 excluded from full test.

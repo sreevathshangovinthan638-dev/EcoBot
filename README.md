@@ -1,0 +1,25 @@
+# EcoBot
+AI-Powered Waste Detection, Intelligent Segregation and Autonomous Robot Simulation with Real-Time Data Analytics
+
+This local Python project combines YOLOv8n with a Pygame sorting simulator. No electronics or server required. Open this directory in VS Code, select the existing Python 3.11 venv, then run in PowerShell.
+
+    .\venv\Scripts\python main.py world
+    .\venv\Scripts\python main.py ai-world --image dataset/images/val/43.jpg --model verify3
+    .\venv\Scripts\python main.py replay --model verify3 --show
+    .\venv\Scripts\python status.py
+
+World uses scripted objects. AI-world uses real predictions as virtual targets. The latest three-epoch verify3 checkpoint achieved 11.29% validation mAP50 on 225 images. See reports/VERIFICATION.md. The smoke model is an earlier subset experiment. Model confidence does not guarantee correct identification. All movement, storage and sensor values are simulated.
+
+See USER_GUIDE.md for controls, PROJECT_PROGRESS.md for training status and reports/RESEARCH_REPORT.md for the experiment. Use notebooks 01 through 06 by the names in the guide. No datasets, weights or private logs are published.
+
+
+## Fresh clone
+Run from the repository root using Python 3.11. Original datasets, trained checkpoints and generated reports are local artifacts. A fresh clone can run the scripted simulator without downloading TACO.
+
+    py -3.11 -m venv venv
+    .\venv\Scripts\python -m pip install -r requirements.txt
+    .\venv\Scripts\python main.py world
+
+For detector training, obtain the official TACO annotations described in DATASET_DESCRIPTION.md, save as dataset/TACO/annotations.json and use src/download.py. Allow several GB. Run the interpreter with -m src.prepare to regenerate data.yaml for your local path. Review reports/EXPERIMENT_PROTOCOL.md before starting long CPU jobs. Open notebooks/07_experiment_monitor.ipynb after training starts. Some notebook outputs are snapshots from development.
+
+The test suite uses local photos and trained checkpoints for integration checks. For standalone navigation tests run python -m unittest discover -s tests -p test_world.py.
