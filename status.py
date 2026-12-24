@@ -9,7 +9,7 @@ for name in ('smoke','verify3','baseline','improved'):
         rows=list(csv.DictReader(f.open()))
         if rows: print(name,'epoch',rows[-1]['epoch'],'val mAP50',rows[-1]['metrics/mAP50(B)'])
     else: print(name,'no epoch results yet')
-for f in ('logs/preparation.log','logs/controlled.log','logs/controlled.err'):
+for f in ('logs/preparation.log','logs/controlled.log','logs/controlled.err','logs/staged.log','logs/staged.err'):
     p=Path(f)
     if p.is_file() and p.stat().st_size:
         with p.open('rb') as stream:
@@ -24,3 +24,4 @@ if usage.exists():
     if rows: print('Last resource sample',rows[-1])
 for f in ['logs/pause.request','results/experiment/selection.json','results/experiment/comparison.md']:
     if Path(f).exists(): print(Path(f).read_text(encoding='utf8'))
+

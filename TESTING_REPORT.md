@@ -14,3 +14,4 @@ Full source verification passed. Longer experiments and final comparison require
 
 
 Full-data run verify3 completed in 671.94 seconds. Validation mAP50 11.29%. See reports/VERIFICATION.md for complete metrics and failure analysis.
+Desktop update: all 15 tests passed in 28.536 seconds. Windows display driver and keyboard event handling verified via reports/check_window.py. SQLite session integrity passed.

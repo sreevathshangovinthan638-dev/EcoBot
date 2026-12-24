@@ -45,3 +45,8 @@ Approved 30 epochs per model on CPU. Full baseline started at 03:09:56 local tim
 
 - 2026-12-25 03:14 | baseline training, 30 epochs, resume=True
 
+
+## Desktop demonstration verified at 03:40
+- Windows Pygame display opened through main.py. Exercised pause, planner switch, recharge, empty bins, restart and clean exit. Screenshots in results/screenshots. Commands in LAUNCH.md.
+- 15 regression tests passed. SQLite integrity_check returned ok. Session counts match recorded events. Both scripted planners sorted five, rejected one and completed in 117 ticks. Notebook 08 executed.
+- Baseline epoch 8 in progress. Per revised instructions, retain both 10-epoch snapshots and compare on validation before resuming toward 30. No independent test results yet.

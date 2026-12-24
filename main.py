@@ -5,7 +5,7 @@ if __name__=='__main__':
     parser.add_argument('--show',action='store_true')
     parser.add_argument('--obstacle',action='store_true')
     parser.add_argument('--image',default='dataset/TACO/batch_1/000048.jpg')
-    parser.add_argument('--model',choices=['stock','baseline','improved','smoke','verify3'],default='stock')
+    parser.add_argument('--model',choices=['stock','baseline','improved','smoke','verify3','baseline_10','improved_10'],default='stock')
     parser.add_argument('--headless',action='store_true')
     parser.add_argument('--planner',choices=['A*','Dijkstra'],default='A*')
     args=parser.parse_args()
@@ -31,6 +31,7 @@ if __name__=='__main__':
     if args.mode=='camera':
         from src.detect_waste import camera
         camera(name='smoke' if args.model=='stock' else args.model)
+
 
 
 

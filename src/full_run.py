@@ -30,6 +30,9 @@ def run():
     monitor()
     check()
     from .model import train,evaluate
+    if '--demo' in sys.argv:
+        from .interim import stage
+        stage()
     for name in ['baseline','improved']:
         marker=Path('models')/name/'finished.txt'
         if marker.is_file(): continue
@@ -59,3 +62,4 @@ if __name__=='__main__':
     except Exception as exc:
         note('Stopped: '+str(exc))
         raise
+
