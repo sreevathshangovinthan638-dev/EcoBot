@@ -7,6 +7,8 @@ Open PowerShell and run these commands.
 The launcher uses the local Python 3.11 venv. No training, camera or network starts automatically.
 
 ## Quick presentation
+The Home guide highlights each stage in order. Select a stage to explore it, or use Pause guide to keep the diagram still. The guide never activates the camera.
+
 1. Choose baseline_10 in the header. Open Image detection and select Example 839 or choose your own image. The example is a real TACO validation image available only on the original laptop.
 2. Select Simulate these detections, then Start. The two example scores are about 91.5% and 39.9%. The default 75% rule accepts the first and rejects the second. This demonstrates routing and does not verify the predicted material.
 3. Open Bins & battery to check virtual charge and fill. Return to the robot to resume. Navigation pauses when you switch pages. Switching between scripted and AI runs replaces the active simulation.
@@ -42,7 +44,7 @@ The two long experiments use 30-epoch schedules. Ten-epoch results are provision
     .\venv\Scripts\python.exe main.py ai-world --model baseline_10 --image dataset/images/val/839.jpg
 
 This validation example was selected to illustrate a high-confidence detection, not as evidence of general accuracy. The run produced one simulated metal delivery and one rejection. To show confidence rejection on another real photograph, replace 839.jpg with 43.jpg. Both predictions were below the threshold there.
-Shortcut from the project root: python main.py world. On Windows the launcher automatically uses the existing project venv, including when the default Python is 3.14.
+Shortcut from the project root: python main.py world. On Windows the launcher automatically uses the existing project venv.
 
 ## Live auto-collect
 Restart the desktop with python main.py after updates. Open Live camera, select baseline_10, and click Live auto-collect. This mode requests autofocus when supported and adjusts luminance on usable low-light frames. Fully dark, washed-out or severely blurred frames are withheld. Keep an item in view against a plain background. Two consecutive detections must have the same category, nearby centres and confidence above the configured gate. The camera then stops and the desktop simulates routing one item. No photo fallback or camera frame recording is used. The desktop setting defaults to 75%, a demonstration rule, not a calibrated threshold.

@@ -6,7 +6,23 @@ import pandas as pd
 def note(message):
     line=time.strftime('%Y-%m-%d %H:%M')+' | '+message
     print(line,flush=True)
-    with open('PROJECT_PROGRESS.md','a',encoding='utf8') as f: f.write('\n- '+line+'\n')
+    Path('logs').mkdir(exist_ok=True)
+    with open('logs/training.log','a',encoding='utf8') as f: f.write(line+'\n')
+
+    # Publish only milestones. Keep diagnostics and clock readings in local logs.
+    milestones = ('baseline ten epochs complete', 'improved ten epochs complete',
+                  'Ten-epoch validation choice', 'Interim comparison ready',
+                  'baseline training complete', 'improved training complete',
+                  'Selected using validation only', 'Comparison complete')
+    if message.startswith(milestones):
+        progress = Path('PROJECT_PROGRESS.md')
+        text = progress.read_text(encoding='utf-8-sig') if progress.exists() else ''
+        entry = '- ' + message.split('. Latest session seconds')[0]
+        if entry not in text.splitlines():
+            with progress.open('a',encoding='utf8') as out:
+                if '## Experiment milestones' not in text:
+                    out.write('\n## Experiment milestones\n\n')
+                out.write(entry+'\n')
 
 def check():
     meta=json.loads(Path('dataset/TACO/annotations.json').read_bytes())

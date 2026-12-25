@@ -7,6 +7,7 @@ from collections import Counter
 import threading,queue,csv,time,json
 from . import studio_data as data
 from .world import World
+from .studio_guide import brand, tools, Guide
 from .run_stats import save
 from .studio_map import Floor,PALETTE,NAMES
 
@@ -82,8 +83,7 @@ class Studio(tk.Tk):
         st.configure('Treeview.Heading',background='#e5eeef',font=(FONT,9,'bold'),foreground=MUTED,relief='flat',padding=6)
         st.configure('TCombobox',padding=5)
         self.side=frame(self,NAV,width=188);self.side.pack(side='left',fill='y');self.side.pack_propagate(False)
-        label(self.side,'EcoBot',22,WHITE,True).pack(anchor='w',padx=20,pady=(15,0))
-        label(self.side,'SORTING LAB',9,'#81d9c2',True).pack(anchor='w',padx=21,pady=(0,14))
+        brand(self.side)
         self.nav={}
         for i,(title,k) in enumerate(self.pages):
             b=tk.Button(self.side,text=title,anchor='w',bd=0,relief='flat',cursor='hand2',padx=15,pady=7,
@@ -139,16 +139,27 @@ class Studio(tk.Tk):
         return data.records('Scripted'),data.records('AI simulation')
     def view_home(self):
         a,b=self.home_counts()
-        hero=frame(self.body,'#174942',padx=22,pady=15);hero.pack(fill='x',pady=(0,12))
-        line(hero,'Waste detection & sorting',20,WHITE,True)
-        line(hero,'Analyse a photograph or explore a virtual collection route.',11,'#c4e8dc')
-        bar=frame(hero,hero['bg']);bar.pack(fill='x',pady=(10,0))
-        for title,key in [('Open image detector','image'),('Run simulation','robot'),('Live camera','camera')]:
+        hero=frame(self.body,'#174942',padx=14,pady=10);hero.pack(fill='x',pady=(0,10))
+        heading=strip(hero)
+        label(heading,'How EcoBot sorts waste',17,WHITE,True).pack(side='left')
+        guide=Guide(hero,self.cfg['threshold'],self.show)
+        def toggle():
+            if guide.timer is None:
+                guide.play();control.configure(text='Pause guide')
+            else:
+                guide.pause();control.configure(text='Play guide')
+        control=button(heading,'Pause guide',toggle)
+        control.pack(side='right')
+        guide.pack(fill='x')
+        bar=frame(hero,hero['bg']);bar.pack(fill='x',pady=(0,4))
+        for title,key in [('Open image detector','image'),('Live camera','camera'),('Run simulation','robot'),('Route comparison','compare')]:
             button(bar,title,lambda k=key:self.show(k)).pack(side='left',padx=(0,8))
         self.metrics([('Scripted deliveries',sum(r['status']=='collected' for r in a)),('AI virtual deliveries',sum(r['status']=='collected' for r in b)),('Local checkpoints',len(self.available))])
         box=card(self.body);box.pack(fill='both',expand=True)
-        line(box,'Latest collection attempts',13,INK,True)
-        self.event_table(box,[r for r in data.records() if r['status']!='observed'][:8],4)
+        line(box,'Tools behind EcoBot',12,INK,True)
+        shelf=frame(box);shelf.pack(fill='both',expand=True,pady=(4,0))
+        tools(shelf)
+        self.note.configure(text='Select a stage to explore it. Photos use real model predictions. Robot movement and sorting are simulated.')
 
     def view_image(self):self.detector(False)
     def view_camera(self):self.detector(True)
@@ -435,7 +446,7 @@ class Studio(tk.Tk):
         label(row,'Source   ',10,MUTED).pack(side='left')
         combo(row,self.origin,['All','Scripted','AI simulation','Scenarios','Camera'],16,lambda:self.show(self.page)).pack(side='left')
         button(row,'Refresh',lambda:self.show(self.page)).pack(side='right')
-        rows=data.records(self.origin.get())
+        rows=[{k:v for k,v in row.items() if k not in ('date','time')} for row in data.records(self.origin.get())]
         def export():
             f=filedialog.asksaveasfilename(defaultextension='.csv',filetypes=[('CSV','*.csv')])
             if f:
@@ -446,8 +457,8 @@ class Studio(tk.Tk):
         if rows:button(row,'Export CSV',export).pack(side='right',padx=8)
         return rows
     def event_table(self,parent,rows,height=8):
-        values=[(r['date']+' '+r['time'],r['source'],r['category'].title(),f"{r['confidence']:.1%}",r['status'].title(),r['reason'] or r['model'] or '—') for r in rows]
-        t=table(parent,[('Local time',158),('Source',121),('Material',100),('Score',73),('Outcome',100),('Reason / model',145)],values,height)
+        values=[(r['source'],r['category'].title(),f"{r['confidence']:.1%}",r['status'].title(),('Below routing threshold' if r['reason']=='Low confidence' else r['reason']) or r['model'] or '—') for r in rows]
+        t=table(parent,[('Source',121),('Material',100),('Score',73),('Outcome',100),('Reason / model',145)],values,height)
         def detail(e):
             if t.selection():
                 r=rows[t.index(t.selection()[0])]
@@ -507,7 +518,7 @@ class Studio(tk.Tk):
                     for x,y in pts:chart.create_oval(x-3,y-3,x+3,y+3,fill=color,outline='')
                 chart.create_text(10,77,anchor='w',text=f'0–{top:.0%}',fill=MUTED)
             chart.bind('<Configure>',draw)
-            table(box,[('Epoch',70),('Time (s)',98),('Box loss',98),('Precision',100),('Recall',95),('mAP50',100),('mAP50–95',115)],[[v[k] for k in ['epoch','time','train/box_loss','metrics/precision(B)','metrics/recall(B)','metrics/mAP50(B)','metrics/mAP50-95(B)']] for v in reversed(rows)],4)
+            table(box,[('Epoch',70),('Elapsed (s)',98),('Box loss',98),('Precision',100),('Recall',95),('mAP50',100),('mAP50–95',115)],[[v[k] for k in ['epoch','time','train/box_loss','metrics/precision(B)','metrics/recall(B)','metrics/mAP50(B)','metrics/mAP50-95(B)']] for v in reversed(rows)],4)
         else:line(box,'No completed epoch records.')
         self.note.configure(text='Training is paused. Only completed epochs shown. Run timers restart when a checkpoint is resumed.' if Path('logs/pause.request').exists() else 'Local validation logs. Refresh by reopening this page.')
     def view_settings(self):
