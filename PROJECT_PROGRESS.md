@@ -2,6 +2,10 @@
 
 **The desktop application is ready to demonstrate.** The camera and image detector use real model predictions. The robot, obstacles, battery and bins are simulated. Model training continues separately.
 
+## One-click photo demo
+
+Select **Home → Run AI demo**. EcoBot selects baseline_10 and runs inference on local validation photo 839. After four seconds it sends the predictions to the virtual robot. The end-to-end check confirmed one delivery and one rejection in SQLite at the default threshold. No webcam is used.
+
 ## Walk through one example
 
 1. Open **Launch EcoBot.cmd** or run `python main.py`. Select **baseline_10** in the header.

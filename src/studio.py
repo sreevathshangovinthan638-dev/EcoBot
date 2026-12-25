@@ -112,6 +112,8 @@ class Studio(tk.Tk):
         self.stop.set()
         self.playing=False
         if self.world:save(self.world,self.source)
+        for timer in self.tk.splitlist(self.tk.call('after','info')):
+            self.tk.call('after','cancel',timer)
         self.destroy()
     def show(self,key):
         self.stop.set()
@@ -152,6 +154,7 @@ class Studio(tk.Tk):
         control.pack(side='right')
         guide.pack(fill='x')
         bar=frame(hero,hero['bg']);bar.pack(fill='x',pady=(0,4))
+        button(bar,'Run AI demo',self.photo_demo,True).pack(side='left',padx=(0,8))
         for title,key in [('Open image detector','image'),('Live camera','camera'),('Run simulation','robot'),('Route comparison','compare')]:
             button(bar,title,lambda k=key:self.show(k)).pack(side='left',padx=(0,8))
         self.metrics([('Scripted deliveries',sum(r['status']=='collected' for r in a)),('AI virtual deliveries',sum(r['status']=='collected' for r in b)),('Local checkpoints',len(self.available))])
@@ -160,6 +163,20 @@ class Studio(tk.Tk):
         shelf=frame(box);shelf.pack(fill='both',expand=True,pady=(4,0))
         tools(shelf)
         self.note.configure(text='Select a stage to explore it. Photos use real model predictions. Robot movement and sorting are simulated.')
+
+    def photo_demo(self):
+        photo=Path('dataset/images/val/839.jpg')
+        if not photo.is_file() or 'baseline_10' not in self.available:
+            self.note.configure(text='AI demo needs local photo 839 and baseline_10. Choose Run simulation for the scripted example.')
+            return
+        if self.worker and self.worker.is_alive():
+            self.note.configure(text='Waiting for the previous detector to stop. Please retry shortly.')
+            return
+        self.model.set('baseline_10')
+        self.pred=None
+        self.show('image')
+        self.note.configure(text='AI demo  /  Analysing validation photo 839. Choose another page to cancel.')
+        self.detect(str(photo),auto=True)
 
     def view_image(self):self.detector(False)
     def view_camera(self):self.detector(True)
@@ -303,6 +320,18 @@ class Studio(tk.Tk):
         for x,y,k,c in boxes:
             self.boxlist.insert('end',f'{k.title()}  {c:.1%}  '+('Route' if c>gate else 'Reject'))
         self.route_button.configure(state='normal' if boxes else 'disabled')
+        if source=='photo' and self.auto:
+            self.auto=False
+            if not boxes:
+                self.note.configure(text='No candidates found. No virtual trip started.')
+                return
+            token=self.generation
+            self.note.configure(text='Real predictions on photo 839. Virtual sorting starts in 4 seconds. Leave this page to cancel.')
+            def start_route():
+                if self.page=='image' and token==self.generation and self.pred:
+                    self.transfer()
+                    self.toggle()
+            self.after(4000,start_route)
         if source=='camera' and getattr(self,'auto',False) and not self.stop.is_set():
             match=self.stable.update(boxes,gate)
             self.route_button.configure(state='disabled')

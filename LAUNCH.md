@@ -6,6 +6,10 @@ Open PowerShell and run these commands.
 
 The launcher uses the local Python 3.11 venv. No training, camera or network starts automatically.
 
+## One-click demo
+
+Choose **Run AI demo** on Home. This selects baseline_10 for local photo 839 and uses your current threshold. The robot starts automatically after the preview. Leave the image page to cancel. The camera stays off. Without the local weights or image, choose **Run simulation** for the scripted route.
+
 ## Quick presentation
 The Home guide highlights each stage in order. Select a stage to explore it, or use Pause guide to keep the diagram still. The guide never activates the camera.
 
