@@ -16,3 +16,4 @@ Full source verification passed. Longer experiments and final comparison require
 Full-data run verify3 completed in 671.94 seconds. Validation mAP50 11.29%. See reports/VERIFICATION.md for complete metrics and failure analysis.
 Desktop update: all 15 tests passed in 28.536 seconds. Windows display driver and keyboard event handling verified via reports/check_window.py. SQLite session integrity passed.
 Desktop suite: reports/check_studio.py tested page navigation, real inference, AI virtual collection, SQLite outcomes, unreadable image handling and simulated camera disconnect. reports/check_controls.py tested preferences, navigation, battery, bin controls, analytics filters and export. No live camera was used.
+The three routing reference tests passed. Notebook 09 executed on the validation replay. The desktop audit view loaded successfully.

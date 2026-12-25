@@ -75,3 +75,8 @@ The desktop, Windows launcher, SQLite integration and eight active notebooks are
 - Training remains suspended per instruction. No retraining or changes to stored checkpoints. The 10-epoch and 30-epoch paired comparisons are still pending.
 Live camera update: physical webcam opened at 640 x 480. Luminance correction produced usable frames and real plastic predictions up to 54.9%. SQLite recorded camera observations. No confirmed live collection at 75% in this attempt. Four focused quality and stability tests passed. Training remains paused.
 One-time 45% demo added. Verified reset to 75% with a simulated input test. Physical trial awaits manual start. No successful live pickup claimed.
+
+## Reduced-load continuation and routing check
+- After cooling confirmation, the existing augmented epoch 2 worker resumed at 04:31 on one logical CPU with below-normal priority and two-minute scheduled rests after ten minutes of work. These limits do not measure temperature. A system clock gap from 04:32 to 09:02 did not contribute useful training. Elapsed logs include paused time.
+- The separate 75% routing diagnostic uses the saved ten-epoch validation replay on 225 images. Of seven projected deliveries, two matched a unique reference material, three differed and two were ambiguous. Centre containment is a diagnostic, not AP or proof of correctness. No independent test images were used.
+- Launch EcoBot.cmd opens the desktop. Analytics > Baseline route audit and notebook 09 display the check. Three routing tests passed. The final comparison is pending.

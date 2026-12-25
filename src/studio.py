@@ -459,13 +459,25 @@ class Studio(tk.Tk):
         line(box,f'SQLite records   /   {len(rows):,} events',13,INK,True)
         self.event_table(box,rows)
         self.note.configure(text='Double-click a row for its identifier, coordinates, duration, model and telemetry. Camera observations are separate from simulated actions.')
+    def view_audit(self):
+        window=tk.Toplevel(self)
+        window.title("Baseline 10  |  Validation routing audit")
+        window.geometry("860x430")
+        box=card(window);box.pack(fill="both",expand=True)
+        line(box,"Accepted virtual routes on validation photos",14,INK,True)
+        line(box,"Baseline 10, above 75%. Centre matching is a diagnostic, not object detection accuracy.",10,MUTED)
+        with open("results/routing_audit.csv",encoding="utf8") as f: rows=list(csv.DictReader(f))
+        table(box,[("Photo",100),("Score",90),("Prediction",120),("Virtual bin",115),("Reference",110),("Centre check",130)],[[r["image"],format(float(r["score"]),".1%"),r["prediction"],r["virtual_bin"],r["reference"],r["centre_check"]] for r in rows])
+        line(box,"Ambiguous means multiple annotated boxes contain the same predicted centre.",10,MUTED)
     def view_analytics(self):
         rows=self.filter_bar()
         attempts=[r for r in rows if r['status']!='observed']
         done=[r for r in rows if r['status']=='collected']
         self.metrics([('Records',len(rows)),('Virtual sorts',len(done)),('Rejected',len(attempts)-len(done)),('Delivery rate',f'{len(done)/len(attempts):.1%}' if attempts else '—')])
         c=card(self.body);c.pack(fill='both',expand=True)
-        line(c,'Virtual deliveries by material',13,INK,True)
+        heading=strip(c)
+        label(heading,'Virtual deliveries by material',12,INK,True).pack(side='left')
+        if Path('results/routing_audit.csv').is_file():button(heading,'Baseline route audit',self.view_audit).pack(side='right')
         counts=Counter(r['category'] for r in done)
         self.bars(c,[counts[k] for k in NAMES],max(counts.values(),default=1))
         if rows:line(c,f"Mean detection score   {sum(r['confidence'] for r in rows)/len(rows):.1%}",10,MUTED)
@@ -516,6 +528,7 @@ class Studio(tk.Tk):
             self.note.configure(text='Preferences saved. Start a new simulation to use them.')
         button(c,'Save preferences',apply,True).pack(anchor='w',pady=12)
         line(c,'The confidence threshold is a demonstration setting. Lower values can increase incorrect sorting.',10,MUTED,wraplength=650,justify='left')
+
 
 
 
