@@ -43,10 +43,19 @@ Select **Home → Run AI demo**. EcoBot selects baseline_10 and runs inference o
 
 The baseline uses no mosaic or rotation. The augmented run uses mosaic with probability 0.5 and rotation up to 8°. Its existing worker resumed at reduced CPU load after a cooling break. Scheduled rests limit workload but do not measure temperature. Use **Models & results** for the latest completed epochs.
 
-The next comparison uses the best validation checkpoints through ten epochs. Both schedules target 30 epochs. Selection uses validation mAP50–95, then mAP50 and macro F1. The independent test remains reserved until selection. No winner has been declared.
+Both runs completed ten epochs. Each epoch is one pass through the training set. We verified all ten training rows and both best.pt and last.pt in each archive (models/baseline_10 and models/improved_10).
+
+We evaluated each run’s best checkpoint through epoch 10 on the same 225 validation images.
+
+| Model | Precision | Recall | Macro F1 | mAP50 | mAP50–95 |
+|---|---:|---:|---:|---:|---:|
+| Baseline | 21.55% | 26.88% | 22.98% | 15.74% | 9.98% |
+| Improved (augmented) | 18.65% | 22.18% | 19.65% | 13.54% | 8.28% |
+
+**Interim choice — baseline.** It led by 1.70 percentage points on validation mAP50–95. Recall remains low for both runs. Local results are in results/interim/validation.csv, selection.json and comparison.png.
+
+The baseline resumed and entered epoch 12. The augmented run will resume from epoch 10 after the baseline reaches 30. Final selection uses validation mAP50–95, then mAP50 and macro F1. The independent test set remains reserved until final selection.
 
 ## Academic submission
 
 The local review package contains an 11-slide animated PowerPoint, a captioned recording of the real photo demo, architecture and data flow diagrams, UML class and activity diagrams, and 25 viva questions. The video uses photo 839. SQLite confirmed one virtual delivery and one rejection. The recorded planner screen uses one standard map. The research comparison covers 30 paired layouts.
-
-Both configurations completed epoch 2. Validation mAP50–95 reached 6.79% for the baseline and 5.99% for the augmented model. This early comparison leaves selection open. The independent test remains reserved.
